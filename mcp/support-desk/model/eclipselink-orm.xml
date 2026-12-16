@@ -6,6 +6,7 @@
 
     <entity access="VIRTUAL" class="InvoiceLine">
         <table name="invoice_line"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="invoiceLineId"><column name="invoice_line_id"/></id>
             <basic attribute-type="java.math.BigDecimal" name="unitPrice"><column name="unit_price" precision="10" scale="2"/></basic>
@@ -22,6 +23,7 @@
     <entity access="VIRTUAL" class="Invoice">
         <table name="invoice"/>
         <property name="mcp.description" value="A sale to a customer: billing address, date and total, with its lines"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="invoiceId"><column name="invoice_id"/></id>
             <basic attribute-type="java.time.LocalDateTime" name="invoiceDate"><column name="invoice_date"/></basic>
@@ -40,6 +42,7 @@
 
     <entity access="VIRTUAL" class="Track">
         <table name="track"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="trackId"><column name="track_id"/></id>
             <basic attribute-type="String" name="name"><column name="name"/></basic>
@@ -66,6 +69,7 @@
     <entity access="VIRTUAL" class="Customer">
         <table name="customer"/>
         <property name="mcp.description" value="A store customer, looked after by one support agent"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="customerId"><column name="customer_id"/></id>
             <basic attribute-type="String" name="firstName"><column name="first_name"/></basic>
@@ -87,6 +91,7 @@
 
     <entity access="VIRTUAL" class="Album">
         <table name="album"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="albumId"><column name="album_id"/></id>
             <basic attribute-type="String" name="title"><column name="title"/></basic>
@@ -98,6 +103,7 @@
 
     <entity access="VIRTUAL" class="Genre">
         <table name="genre"/>
+        <property name="mcp.kind" value="reference"/>
         <attributes>
             <id attribute-type="Integer" name="genreId"><column name="genre_id"/></id>
             <basic attribute-type="String" name="name"><column name="name"/></basic>
@@ -106,6 +112,7 @@
 
     <entity access="VIRTUAL" class="MediaType">
         <table name="media_type"/>
+        <property name="mcp.kind" value="reference"/>
         <attributes>
             <id attribute-type="Integer" name="mediaTypeId"><column name="media_type_id"/></id>
             <basic attribute-type="String" name="name"><column name="name"/></basic>
@@ -114,6 +121,7 @@
 
     <entity access="VIRTUAL" class="Employee">
         <table name="employee"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="employeeId"><column name="employee_id"/></id>
             <basic attribute-type="String" name="lastName"><column name="last_name"/></basic>
@@ -137,6 +145,7 @@
 
     <entity access="VIRTUAL" class="Artist">
         <table name="artist"/>
+        <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="artistId"><column name="artist_id"/></id>
             <basic attribute-type="String" name="name"><column name="name"/></basic>
