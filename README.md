@@ -37,21 +37,20 @@ replayed with the runtime, not a live conversation.
 
 ## Run it
 
-You need Java 21, PostgreSQL with stock Chinook and its two accounts, and the PostgreSQL JDBC driver. From a clone
-of [eclipselink-mcp](https://github.com/djclarke/eclipselink-mcp):
+You need Java 21, Maven, and PostgreSQL with stock Chinook and its two accounts. EclipseLink MCP has no release yet,
+so first install its runtime into your local Maven repository, from a clone of
+[eclipselink-mcp](https://github.com/djclarke/eclipselink-mcp), and load the database:
 
 ```sh
-mvn -q package -DskipTests
+mvn -q install -DskipTests
 PGHOST=localhost sh samples/chinook/db/setup-postgresql.sh --stock
-mvn -q dependency:copy -Dartifact=org.postgresql:postgresql:42.7.4 \
-  -DoutputDirectory=<this repo>/mcp/support-desk/drivers
 ```
 
-Then, read-only:
+Then, in this repository, fetch the runtime and the PostgreSQL driver and check the definition, read-only:
 
 ```sh
-CHINOOK_DB_PASSWORD=reader java -jar target/eclipselink-mcp-server-0.1.0-SNAPSHOT.jar \
-  --definition <this repo>/mcp/support-desk --validate
+mvn -q package      # target/eclipselink-mcp-server.jar and mcp/support-desk/drivers/
+CHINOOK_DB_PASSWORD=reader java -jar target/eclipselink-mcp-server.jar --definition mcp/support-desk --validate
 ```
 
 With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support`, the `update_customer_contact` write works too.
@@ -60,8 +59,13 @@ Drop `--validate` to serve it to any MCP client over stdio. The database URL def
 
 ## Which EclipseLink MCP it needs
 
-This definition was built and checked with the runtime `0.1.0-SNAPSHOT` from eclipselink-mcp commit `2ff0344`, as
-each commit's `Runtime` trailer says. Today a definition names only its format (`apiVersion: eclipselink-mcp/v1`),
-so it runs on whichever runtime starts it. Pinning the runtime release in the descriptor, with CI and packaging
-using exactly that release, is proposed as roadmap D7 and D8
-([3.6.2](https://github.com/djclarke/eclipselink-mcp/blob/main/design/server-definition.md#362-which-runtime-a-definition-needs)).
+`pom.xml` names the runtime this definition was built and tested with (`eclipselink-mcp.version`, now
+`0.1.0-SNAPSHOT`), and `mvn package` copies exactly that version out of your Maven repositories. There is no code to
+compile. Each commit's `Runtime` trailer also records the eclipselink-mcp commit it was checked with (`2ff0344`),
+because a snapshot version alone does not say which build it was.
+
+Once EclipseLink MCP publishes releases (roadmap P8), the property names a release and Maven downloads it, so nobody
+needs a clone. The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
+version (D7, D8,
+[3.6.2](https://github.com/djclarke/eclipselink-mcp/blob/main/design/server-definition.md#362-which-runtime-a-definition-needs)).
+Upgrading is a commit that changes the version and passes `--validate` again.
