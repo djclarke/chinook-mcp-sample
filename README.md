@@ -37,12 +37,25 @@ replayed with the runtime, not a live conversation.
 
 ## Run it
 
-You need Java 21, Maven, and PostgreSQL with stock Chinook and its two accounts. EclipseLink MCP has no release yet,
-so first install its runtime into your local Maven repository, from a clone of
-[eclipselink-mcp](https://github.com/djclarke/eclipselink-mcp), and load the database:
+You need Java 21, Maven, the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), and PostgreSQL with
+stock Chinook and its two accounts. EclipseLink MCP is not in any Maven repository, so first put the runtime this
+definition pins into your local Maven repository. This downloads it from its GitHub Release, checks it against the
+release's `SHA256SUMS`, and installs it:
 
 ```sh
-mvn -q install -DskipTests
+etc/install-runtime.sh
+```
+
+> **Stand-in while the release is a draft.** The pinned runtime, `0.1.0-alpha.1`, is a draft GitHub Release that
+> only eclipselink-mcp committers can see, so the download needs your own `gh` sign-in with access to that repository.
+> This rehearses the release before it is public
+> ([RELEASING.md](https://github.com/djclarke/eclipselink-mcp/blob/main/RELEASING.md)). Once it is published, the
+> same script works for anyone.
+
+Load the database from a clone of [eclipselink-mcp](https://github.com/djclarke/eclipselink-mcp) (the setup script
+lives with its Chinook sample):
+
+```sh
 PGHOST=localhost sh samples/chinook/db/setup-postgresql.sh --stock
 ```
 
@@ -71,12 +84,10 @@ Definition tests (`--test`, roadmap T1) will run in the `test` phase once the ru
 ## Which EclipseLink MCP it needs
 
 `pom.xml` names the runtime this definition was built and tested with (`eclipselink-mcp.version`, now
-`0.1.0-SNAPSHOT`), and `mvn package` copies exactly that version out of your Maven repositories. There is no code to
-compile. Each commit's `Runtime` trailer also records the eclipselink-mcp commit it was checked with (`2ff0344`),
-because a snapshot version alone does not say which build it was.
-
-Once EclipseLink MCP publishes releases (roadmap P8), the property names a release and Maven downloads it, so nobody
-needs a clone. The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
+the release `0.1.0-alpha.1`), and `mvn package` copies exactly that version out of your local Maven repository, where
+`etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
+pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the eclipselink-mcp commit
+(`2ff0344`). The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
 version (D7, D8,
 [3.6.2](https://github.com/djclarke/eclipselink-mcp/blob/main/design/server-definition.md#362-which-runtime-a-definition-needs)).
 Upgrading is a commit that changes the version and passes `--validate` again.
