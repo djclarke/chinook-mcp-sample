@@ -1,0 +1,10 @@
+# Tables this definition was generated from. Re-run init with --selection selection.yaml to regenerate.
+---
+tables:
+- "invoice_line"
+types:
+- "TABLE"
+followForeignKeys:
+  direction: "outgoing"
+  depth: 3
+maxTables: 200
