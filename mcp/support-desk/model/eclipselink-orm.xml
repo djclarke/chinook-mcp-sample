@@ -68,8 +68,9 @@
 
     <entity access="VIRTUAL" class="Customer">
         <table name="customer"/>
+        <optimistic-locking type="CHANGED_COLUMNS"/>
         <property name="mcp.description" value="A store customer, looked after by one support agent"/>
-        <property name="mcp.kind" value="external"/>
+        <property name="mcp.kind" value="writable"/>
         <attributes>
             <id attribute-type="Integer" name="customerId"><column name="customer_id"/></id>
             <basic attribute-type="String" name="firstName"><column name="first_name"/></basic>

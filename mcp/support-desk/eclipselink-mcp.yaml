@@ -8,3 +8,6 @@ connection:
   password: "${env:CHINOOK_DB_PASSWORD}"
 model:
   mappings: model/eclipselink-orm.xml
+tools:
+  writes:
+    Customer: [update]
