@@ -46,16 +46,27 @@ mvn -q install -DskipTests
 PGHOST=localhost sh samples/chinook/db/setup-postgresql.sh --stock
 ```
 
-Then, in this repository, fetch the runtime and the PostgreSQL driver and check the definition, read-only:
+Then build the server in this repository. There is no code; each Maven phase runs the runtime JAR:
 
 ```sh
-mvn -q package      # target/eclipselink-mcp-server.jar and mcp/support-desk/drivers/
-CHINOOK_DB_PASSWORD=reader java -jar target/eclipselink-mcp-server.jar --definition mcp/support-desk --validate
+CHINOOK_DB_PASSWORD=reader mvn package
+```
+
+| Phase | What it does |
+|---|---|
+| `process-resources` | Copies the pinned runtime to `target/eclipselink-mcp-server.jar` and the PostgreSQL driver to `mcp/support-desk/drivers/` |
+| `test` | `--validate`: loads the definition and checks every tool against the database (`-DskipTests` skips it) |
+| `package` | `package --as jar`: `target/packages/chinook-0.1.0.jar`, one file with runtime, definition and driver |
+
+Run the result with any MCP client over stdio, read-only:
+
+```sh
+CHINOOK_DB_PASSWORD=reader java -jar target/packages/chinook-0.1.0.jar
 ```
 
 With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support`, the `update_customer_contact` write works too.
-Drop `--validate` to serve it to any MCP client over stdio. The database URL defaults to
-`jdbc:postgresql://localhost:5432/chinook`; set `CHINOOK_DB_URL` for another server.
+The database URL defaults to `jdbc:postgresql://localhost:5432/chinook`; set `CHINOOK_DB_URL` for another server.
+Definition tests (`--test`, roadmap T1) will run in the `test` phase once the runtime has them.
 
 ## Which EclipseLink MCP it needs
 
