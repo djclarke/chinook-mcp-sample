@@ -21,6 +21,7 @@
 
     <entity access="VIRTUAL" class="Invoice">
         <table name="invoice"/>
+        <property name="mcp.description" value="A sale to a customer: billing address, date and total, with its lines"/>
         <attributes>
             <id attribute-type="Integer" name="invoiceId"><column name="invoice_id"/></id>
             <basic attribute-type="java.time.LocalDateTime" name="invoiceDate"><column name="invoice_date"/></basic>
@@ -43,9 +44,13 @@
             <id attribute-type="Integer" name="trackId"><column name="track_id"/></id>
             <basic attribute-type="String" name="name"><column name="name"/></basic>
             <basic attribute-type="String" name="composer"><column name="composer"/></basic>
-            <basic attribute-type="Integer" name="milliseconds"><column name="milliseconds"/></basic>
+            <basic attribute-type="Integer" name="milliseconds"><column name="milliseconds"/>
+                <property name="mcp.description" value="Length of the track in milliseconds"/>
+            </basic>
             <basic attribute-type="Integer" name="bytes"><column name="bytes"/></basic>
-            <basic attribute-type="java.math.BigDecimal" name="unitPrice"><column name="unit_price" precision="10" scale="2"/></basic>
+            <basic attribute-type="java.math.BigDecimal" name="unitPrice"><column name="unit_price" precision="10" scale="2"/>
+                <property name="mcp.description" value="Price of one copy, in USD"/>
+            </basic>
             <many-to-one fetch="LAZY" name="album" target-entity="chinook.Album">
                 <join-column name="album_id" referenced-column-name="album_id"/>
             </many-to-one>
@@ -60,6 +65,7 @@
 
     <entity access="VIRTUAL" class="Customer">
         <table name="customer"/>
+        <property name="mcp.description" value="A store customer, looked after by one support agent"/>
         <attributes>
             <id attribute-type="Integer" name="customerId"><column name="customer_id"/></id>
             <basic attribute-type="String" name="firstName"><column name="first_name"/></basic>
@@ -74,6 +80,7 @@
             <basic attribute-type="String" name="email"><column name="email"/></basic>
             <many-to-one fetch="LAZY" name="supportRep" target-entity="chinook.Employee">
                 <join-column name="support_rep_id" referenced-column-name="employee_id"/>
+                <property name="mcp.description" value="The employee who supports this customer"/>
             </many-to-one>
         </attributes>
     </entity>
