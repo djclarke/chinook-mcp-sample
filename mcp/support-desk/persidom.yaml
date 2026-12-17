@@ -1,4 +1,4 @@
-apiVersion: eclipselink-mcp/v1
+apiVersion: persidom/v1
 server:
   name: chinook
   version: 0.1.0
