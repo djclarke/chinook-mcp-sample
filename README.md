@@ -67,7 +67,7 @@ CHINOOK_DB_PASSWORD=reader mvn package
 
 | Phase | What it does |
 |---|---|
-| `process-resources` | Copies the pinned runtime to `target/eclipselink-mcp-server.jar` and the PostgreSQL driver to `mcp/support-desk/drivers/` |
+| `process-resources` | Copies the pinned runtime to `target/persidom-mcp-server.jar` and the PostgreSQL driver to `mcp/support-desk/drivers/` |
 | `test` | `--validate`: loads the definition and checks every tool against the database (`-DskipTests` skips it) |
 | `package` | `package --as jar`: `target/packages/chinook-0.1.0.jar`, one file with runtime, definition and driver |
 
@@ -83,7 +83,7 @@ Definition tests (`--test`, roadmap T1) will run in the `test` phase once the ru
 
 ## Which Persidom MCP it needs
 
-`pom.xml` names the runtime this definition was built and tested with (`eclipselink-mcp.version`, now
+`pom.xml` names the runtime this definition was built and tested with (`persidom-mcp.version`, now
 the release `0.1.0-alpha.1`), and `mvn package` copies exactly that version out of your local Maven repository, where
 `etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
 pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the Persidom-MCP commit

@@ -15,7 +15,7 @@
 <!--
   Builds the support-desk MCP server from this repository, with the Persidom MCP runtime it was tested with.
   There is no code to compile; every step runs the runtime JAR:
-    process-resources  copy the runtime to target/eclipselink-mcp-server.jar and the PostgreSQL driver to
+    process-resources  copy the runtime to target/persidom-mcp-server.jar and the PostgreSQL driver to
                        mcp/support-desk/drivers/
     test               validate the definition against the database (skipped with -DskipTests)
     package            package it as one JAR: target/packages/chinook-<version>.jar, one runnable file
@@ -35,10 +35,10 @@
 
     <properties>
         <!-- The runtime this definition was built and tested with. Change it in its own commit (step "runtime"). -->
-        <eclipselink-mcp.version>0.1.0-alpha.1</eclipselink-mcp.version>
+        <persidom-mcp.version>0.1.0-alpha.1</persidom-mcp.version>
         <postgresql.version>42.7.4</postgresql.version>
         <definition>${project.basedir}/mcp/support-desk</definition>
-        <runtime.jar>${project.build.directory}/eclipselink-mcp-server.jar</runtime.jar>
+        <runtime.jar>${project.build.directory}/persidom-mcp-server.jar</runtime.jar>
         <skipTests>false</skipTests>
     </properties>
 
@@ -59,10 +59,10 @@
                             <artifactItems>
                                 <artifactItem>
                                     <groupId>io.github.djclarke</groupId>
-                                    <artifactId>eclipselink-mcp-server</artifactId>
-                                    <version>${eclipselink-mcp.version}</version>
+                                    <artifactId>persidom-mcp-server</artifactId>
+                                    <version>${persidom-mcp.version}</version>
                                     <outputDirectory>${project.build.directory}</outputDirectory>
-                                    <destFileName>eclipselink-mcp-server.jar</destFileName>
+                                    <destFileName>persidom-mcp-server.jar</destFileName>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.postgresql</groupId>
