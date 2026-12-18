@@ -14,7 +14,6 @@ name: update_customer_contact
 title: Update a customer's contact details
 description: "Change a customer's email, phone or company. Pass only the fields to change, with the values you read as 'expected'."
 action: update
-root: Customer
 set:
   email: { description: "Contact email address" }
   phone: { description: "Phone number, in international format" }

@@ -6,6 +6,19 @@
 
     <entity access="VIRTUAL" class="InvoiceLine">
         <table name="invoice_line"/>
+        <named-query name="InvoiceLine.salesByGenre">
+            <description>Copies sold and revenue per genre for a date range, best selling first.</description>
+            <query><![CDATA[
+                SELECT i.track.genre.name AS genre, SUM(i.quantity) AS copiesSold, SUM(i.unitPrice) AS revenue
+                FROM InvoiceLine i
+                WHERE i.invoice.invoiceDate >= :fromDate AND i.invoice.invoiceDate < :toDate
+                GROUP BY i.track.genre.name
+                ORDER BY copiesSold DESC
+            ]]></query>
+            <hint name="mcp.title" value="Sales by genre"/>
+            <hint name="mcp.param.fromDate" value="Start, inclusive (e.g. 2025-01-01T00:00:00)"/>
+            <hint name="mcp.param.toDate" value="End, exclusive (e.g. 2026-01-01T00:00:00)"/>
+        </named-query>
         <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="invoiceLineId"><column name="invoice_line_id"/></id>

@@ -31,6 +31,11 @@ git log --format='%h %(trailers:key=Skill-Step,valueonly,separator=) %(trailers:
 | `reports` | Sales by genre and by country for a period |
 | `writes` | Support may correct a customer's email, phone or company, locked on the changed attributes; no change history |
 
+Everything about an entity is in its own files in `mcp/support-desk/model/`: `Invoice.xml` holds the Invoice
+mapping with its JPQL named query and report, and `Customer.update_contact_write.yaml` is the write on Customer.
+The queries, reports and write started as YAML in `queries/`, `reports/` and `writes/`, and were moved with
+`persidom migrate`.
+
 The answers in this first history are those of the rehearsed
 [Chinook from-scratch walkthrough](https://github.com/djclarke/Persidom-MCP/blob/main/samples/chinook/from-scratch/README.md),
 replayed with the runtime, not a live conversation.
@@ -46,8 +51,8 @@ release's `SHA256SUMS`, and installs it:
 etc/install-runtime.sh
 ```
 
-> **Pre-release.** The pinned runtime, `0.1.0-alpha.3`, is a public
-> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0-alpha.3) of an incubator project:
+> **Pre-release.** The pinned runtime, `0.1.0-alpha.4`, is a public
+> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0-alpha.4) of an incubator project:
 > commands and formats can still change, and there is no support. The download needs no sign-in.
 
 Load the database from a clone of [Persidom-MCP](https://github.com/djclarke/Persidom-MCP) (the setup script
@@ -82,7 +87,7 @@ Definition tests (`--test`, roadmap T1) will run in the `test` phase once the ru
 ## Which Persidom MCP it needs
 
 `pom.xml` names the runtime this definition was built and tested with (`persidom-mcp.version`, now
-the release `0.1.0-alpha.3`), and `mvn package` copies exactly that version out of your local Maven repository, where
+the release `0.1.0-alpha.4`), and `mvn package` copies exactly that version out of your local Maven repository, where
 `etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
 pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the Persidom-MCP commit
 (`2ff0344`). The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
