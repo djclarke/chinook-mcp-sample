@@ -46,8 +46,8 @@ release's `SHA256SUMS`, and installs it:
 etc/install-runtime.sh
 ```
 
-> **Pre-release.** The pinned runtime, `0.1.0-alpha.2`, is a public
-> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0-alpha.2) of an incubator project:
+> **Pre-release.** The pinned runtime, `0.1.0-alpha.3`, is a public
+> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0-alpha.3) of an incubator project:
 > commands and formats can still change, and there is no support. The download needs no sign-in.
 
 Load the database from a clone of [Persidom-MCP](https://github.com/djclarke/Persidom-MCP) (the setup script
@@ -82,7 +82,7 @@ Definition tests (`--test`, roadmap T1) will run in the `test` phase once the ru
 ## Which Persidom MCP it needs
 
 `pom.xml` names the runtime this definition was built and tested with (`persidom-mcp.version`, now
-the release `0.1.0-alpha.2`), and `mvn package` copies exactly that version out of your local Maven repository, where
+the release `0.1.0-alpha.3`), and `mvn package` copies exactly that version out of your local Maven repository, where
 `etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
 pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the Persidom-MCP commit
 (`2ff0344`). The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
