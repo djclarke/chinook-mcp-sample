@@ -37,7 +37,7 @@ replayed with the runtime, not a live conversation.
 
 ## Run it
 
-You need Java 21, Maven, the [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), and PostgreSQL with
+You need Java 21, Maven, curl, and PostgreSQL with
 stock Chinook and its two accounts. Persidom MCP is not in any Maven repository, so first put the runtime this
 definition pins into your local Maven repository. This downloads it from its GitHub Release, checks it against the
 release's `SHA256SUMS`, and installs it:
@@ -46,11 +46,9 @@ release's `SHA256SUMS`, and installs it:
 etc/install-runtime.sh
 ```
 
-> **Stand-in while the release is a draft.** The pinned runtime, `0.1.0-alpha.1`, is a draft GitHub Release that
-> only Persidom-MCP committers can see, so the download needs your own `gh` sign-in with access to that repository.
-> This rehearses the release before it is public
-> ([RELEASING.md](https://github.com/djclarke/Persidom-MCP/blob/main/RELEASING.md)). Once it is published, the
-> same script works for anyone.
+> **Pre-release.** The pinned runtime, `0.1.0-alpha.2`, is a public
+> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0-alpha.2) of an incubator project:
+> commands and formats can still change, and there is no support. The download needs no sign-in.
 
 Load the database from a clone of [Persidom-MCP](https://github.com/djclarke/Persidom-MCP) (the setup script
 lives with its Chinook sample):
@@ -84,7 +82,7 @@ Definition tests (`--test`, roadmap T1) will run in the `test` phase once the ru
 ## Which Persidom MCP it needs
 
 `pom.xml` names the runtime this definition was built and tested with (`persidom-mcp.version`, now
-the release `0.1.0-alpha.1`), and `mvn package` copies exactly that version out of your local Maven repository, where
+the release `0.1.0-alpha.2`), and `mvn package` copies exactly that version out of your local Maven repository, where
 `etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
 pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the Persidom-MCP commit
 (`2ff0344`). The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
