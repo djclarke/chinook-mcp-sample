@@ -14,9 +14,7 @@
 # Puts the Persidom MCP runtime that pom.xml pins (persidom-mcp.version) into your local Maven repository,
 # downloaded from its GitHub Release and checked against the release's SHA256SUMS. Persidom MCP is not in any
 # Maven repository, so run this once per runtime version before `mvn package`.
-#
-# STAND-IN: the release is still a DRAFT, visible only to Persidom-MCP committers, so the download uses your own
-# GitHub CLI sign-in (`gh auth login`). Once the release is published, anyone can download it without signing in.
+# The release is public, so the download needs no sign-in, only curl.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -28,7 +26,10 @@ jar="persidom-mcp-server-$version.jar"
 dir=target/runtime-download
 rm -rf "$dir" && mkdir -p "$dir"
 
-gh release download "v$version" --repo djclarke/Persidom-MCP --dir "$dir" --pattern "$jar" --pattern SHA256SUMS
+url="https://github.com/djclarke/Persidom-MCP/releases/download/v$version"
+for file in "$jar" SHA256SUMS; do
+    curl -fsSL -o "$dir/$file" "$url/$file"
+done
 if command -v sha256sum > /dev/null; then
     (cd "$dir" && sha256sum -c --ignore-missing SHA256SUMS)
 else
