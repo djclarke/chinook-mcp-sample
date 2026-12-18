@@ -35,7 +35,7 @@
 
     <properties>
         <!-- The runtime this definition was built and tested with. Change it in its own commit (step "runtime"). -->
-        <persidom-mcp.version>0.1.0-alpha.2</persidom-mcp.version>
+        <persidom-mcp.version>0.1.0-alpha.4</persidom-mcp.version>
         <postgresql.version>42.7.4</postgresql.version>
         <definition>${project.basedir}/mcp/support-desk</definition>
         <runtime.jar>${project.build.directory}/persidom-mcp-server.jar</runtime.jar>
