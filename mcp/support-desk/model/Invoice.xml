@@ -4,8 +4,9 @@
 <entity-mappings xmlns="http://www.eclipse.org/eclipselink/xsds/persistence/orm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="5.0" xsi:schemaLocation="http://www.eclipse.org/eclipselink/xsds/persistence/orm http://www.eclipse.org/eclipselink/xsds/eclipselink_orm_5_0.xsd">
     <package>chinook</package>
 
-    <entity access="VIRTUAL" class="Invoice">
+    <entity access="VIRTUAL" class="Invoice" read-only="true">
         <table name="invoice"/>
+        <cache isolation="ISOLATED"/>
         <named-query name="Invoice.customerPurchases">
             <description>Invoices of customers with this last name, newest first, with the tracks and albums bought.</description>
             <query>

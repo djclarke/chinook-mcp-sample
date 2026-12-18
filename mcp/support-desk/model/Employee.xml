@@ -4,8 +4,9 @@
 <entity-mappings xmlns="http://www.eclipse.org/eclipselink/xsds/persistence/orm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="5.0" xsi:schemaLocation="http://www.eclipse.org/eclipselink/xsds/persistence/orm http://www.eclipse.org/eclipselink/xsds/eclipselink_orm_5_0.xsd">
     <package>chinook</package>
 
-    <entity access="VIRTUAL" class="Employee">
+    <entity access="VIRTUAL" class="Employee" read-only="true">
         <table name="employee"/>
+        <cache isolation="ISOLATED"/>
         <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="employeeId"><column name="employee_id"/></id>

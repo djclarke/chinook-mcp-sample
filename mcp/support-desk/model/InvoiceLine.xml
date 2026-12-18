@@ -4,8 +4,9 @@
 <entity-mappings xmlns="http://www.eclipse.org/eclipselink/xsds/persistence/orm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="5.0" xsi:schemaLocation="http://www.eclipse.org/eclipselink/xsds/persistence/orm http://www.eclipse.org/eclipselink/xsds/eclipselink_orm_5_0.xsd">
     <package>chinook</package>
 
-    <entity access="VIRTUAL" class="InvoiceLine">
+    <entity access="VIRTUAL" class="InvoiceLine" read-only="true">
         <table name="invoice_line"/>
+        <cache isolation="ISOLATED"/>
         <named-query name="InvoiceLine.salesByGenre">
             <description>Copies sold and revenue per genre for a date range, best selling first.</description>
             <query><![CDATA[
