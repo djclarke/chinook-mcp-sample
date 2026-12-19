@@ -30,6 +30,7 @@ git log --format='%h %(trailers:key=Skill-Step,valueonly,separator=) %(trailers:
 | `queries` | A customer's purchases with tracks and albums |
 | `reports` | Sales by genre and by country for a period |
 | `writes` | Support may correct a customer's email, phone or company, locked on the changed attributes; no change history |
+| `tests` | Four definition tests: the two reports, a customer's purchases, a customer lookup, and the contact write with its `CONFLICT` |
 
 Everything about an entity is in its own files in `mcp/support-desk/model/`: `Invoice.xml` holds the Invoice
 mapping with its JPQL named query and report, and `Customer.update_contact_write.yaml` is the write on Customer.
@@ -82,7 +83,40 @@ CHINOOK_DB_PASSWORD=reader java -jar target/packages/chinook-0.1.0.jar
 
 With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support`, the `update_customer_contact` write works too.
 The database URL defaults to `jdbc:postgresql://localhost:5432/chinook`; set `CHINOOK_DB_URL` for another server.
-Definition tests (`--test`, roadmap T1) will run in the `test` phase once the runtime has them.
+
+## Test it
+
+`mcp/support-desk/tests/` holds the definition's
+[tests](https://github.com/djclarke/Persidom-MCP/blob/main/docs/testing-a-definition.md): each one calls tools as an
+agent would and checks the JSON that comes back, so a model edit, a change to the database or a runtime upgrade
+that changes what agents see fails a test instead of reaching an agent.
+
+| Test | What it checks |
+|---|---|
+| `sales-reports` | `report_sales_by_country` and `report_sales_by_genre` for 2025: USA first with 16 invoices and 85.14, Rock first with 176 copies; the columns of each row |
+| `customer-purchases` | `query_customer_purchases` for Almeida: the latest invoice with its lines, tracks and albums, in that shape; no rows for an unknown name |
+| `customer-lookup` | `find_entity` for customer 1 with their support rep, without the fax numbers and birth dates the model removed; `NOT_FOUND` for a missing customer |
+| `update-contact` | `update_customer_contact` with the email read as `expected`, then a second change from the same read: a `CONFLICT` that says to read the customer again |
+
+Stock Chinook never changes, so the reports' totals are exact. Each test runs in one database transaction that is
+rolled back, so the contact write leaves the customer as it was and the tests can run again and again. Run them
+against a test copy of the database, as here, never production.
+
+```sh
+CHINOOK_DB_PASSWORD=reader \
+  java -jar target/persidom-mcp-server.jar --definition mcp/support-desk --test   # mcp_reader: 3 pass, 1 skipped
+CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support \
+  java -jar target/persidom-mcp-server.jar --definition mcp/support-desk --test   # all 4 pass
+```
+
+With the read-only `mcp_reader` account, `update-contact` is reported as skipped (the account may not make the
+change), not failed. Add `--test-report target/persidom-tests` for JUnit XML, or name tests to run only those.
+Tests are not part of the package or of the definition's fingerprint: they check what is served without changing it.
+
+`--test` arrived in Persidom MCP after the pinned `0.1.0`, so run these with a runtime that has it (a development
+build, or the next release). When the pin moves to that release, the `test` phase runs `--test` after `--validate`,
+as [`repo build-file`](https://github.com/djclarke/Persidom-MCP/blob/main/docs/your-repository.md#4-test-and-package-with-maven)
+writes it.
 
 ## Which Persidom MCP it needs
 
