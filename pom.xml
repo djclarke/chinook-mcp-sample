@@ -18,9 +18,10 @@
     process-resources  copy the runtime to target/persidom-mcp-server.jar and the PostgreSQL driver to
                        mcp/support-desk/drivers/
     test               validate the definition against the database (skipped with -DskipTests)
-    package            package it twice in target/packages/: chinook-<version>.jar, one runnable file, and
-                       chinook-<version>-<platform>.mcpb, a desktop bundle with its own Java runtime that Claude
-                       Desktop installs as an extension
+    package            package it in target/packages/: chinook-<version>-image/, the files of the hosted server's
+                       container image (hosted/chinook/compose.yaml builds and runs it); chinook-<version>.jar, one
+                       runnable file; and chinook-<version>-<platform>.mcpb, a desktop bundle with its own Java
+                       runtime that Claude Desktop installs as an extension
   The bundle is built for the platform this build runs on. For others, give -Dmcpb.targets=macos-aarch64,windows-x64;
   -Dmcpb.skip=true leaves it out.
   The database settings come from the environment (CHINOOK_DB_URL, CHINOOK_DB_USER, CHINOOK_DB_PASSWORD).
@@ -41,6 +42,8 @@
         <!-- The runtime this definition was built and tested with. Change it in its own commit (step "runtime"). -->
         <persidom-mcp.version>0.1.0</persidom-mcp.version>
         <postgresql.version>42.7.4</postgresql.version>
+        <!-- server.version in persidom.yaml, which names the packages. -->
+        <definition.version>0.1.0</definition.version>
         <definition>${project.basedir}/mcp/support-desk</definition>
         <runtime.jar>${project.build.directory}/persidom-mcp-server.jar</runtime.jar>
         <skipTests>false</skipTests>
@@ -76,33 +79,6 @@
                                 </artifactItem>
                             </artifactItems>
                             <overWriteSnapshots>true</overWriteSnapshots>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-antrun-plugin</artifactId>
-                <version>3.1.0</version>
-                <executions>
-                    <execution>
-                        <!-- Sets mcpb.targets and mcpb.skip where neither this file nor -D does. -->
-                        <id>desktop-bundle-platform</id>
-                        <phase>prepare-package</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
-                        <configuration>
-                            <exportAntProperties>true</exportAntProperties>
-                            <target>
-                                <condition property="mcpb.targets" value="macos-aarch64"><os family="mac" arch="aarch64"/></condition>
-                                <condition property="mcpb.targets" value="macos-x64"><os family="mac" arch="x86_64"/></condition>
-                                <condition property="mcpb.targets" value="windows-x64"><os family="windows" arch="amd64"/></condition>
-                                <condition property="mcpb.targets" value="linux-x64"><os name="linux" arch="amd64"/></condition>
-                                <condition property="mcpb.targets" value="linux-aarch64"><os name="linux" arch="aarch64"/></condition>
-                                <condition property="mcpb.skip" value="false" else="true"><isset property="mcpb.targets"/></condition>
-                                <echo level="info" message="Desktop bundle (.mcpb): targets ${mcpb.targets}, skip ${mcpb.skip}"/>
-                            </target>
                         </configuration>
                     </execution>
                 </executions>
@@ -153,6 +129,29 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>package-image-files</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>-jar</argument>
+                                <argument>${runtime.jar}</argument>
+                                <argument>package</argument>
+                                <argument>--definition</argument>
+                                <argument>${definition}</argument>
+                                <argument>--as</argument>
+                                <argument>image</argument>
+                                <argument>--target</argument>
+                                <argument>linux-x64,linux-aarch64</argument>
+                                <argument>--no-build</argument>
+                                <argument>--out</argument>
+                                <argument>${project.build.directory}/packages</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>package-desktop-bundle</id>
                         <phase>package</phase>
                         <goals>
@@ -173,6 +172,50 @@
                                 <argument>--out</argument>
                                 <argument>${project.build.directory}/packages</argument>
                             </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <!-- Sets mcpb.targets and mcpb.skip where neither this file nor -D does. -->
+                        <id>desktop-bundle-platform</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <exportAntProperties>true</exportAntProperties>
+                            <target>
+                                <condition property="mcpb.targets" value="macos-aarch64"><os family="mac" arch="aarch64"/></condition>
+                                <condition property="mcpb.targets" value="macos-x64"><os family="mac" arch="x86_64"/></condition>
+                                <condition property="mcpb.targets" value="windows-x64"><os family="windows" arch="amd64"/></condition>
+                                <condition property="mcpb.targets" value="linux-x64"><os name="linux" arch="amd64"/></condition>
+                                <condition property="mcpb.targets" value="linux-aarch64"><os name="linux" arch="aarch64"/></condition>
+                                <condition property="mcpb.skip" value="false" else="true"><isset property="mcpb.targets"/></condition>
+                                <echo level="info" message="Desktop bundle (.mcpb): targets ${mcpb.targets}, skip ${mcpb.skip}"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Persidom MCP 0.1.0 writes the server JAR so that only its owner can read it, and the image's
+                             user is another one. Later releases don't need this: remove it when the pin moves. This
+                             plugin comes after exec-maven-plugin so that the files are there. -->
+                        <id>image-files-readable</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <chmod perm="a+rX" type="both">
+                                    <fileset dir="${project.build.directory}/packages/chinook-${definition.version}-image"/>
+                                </chmod>
+                            </target>
                         </configuration>
                     </execution>
                 </executions>
