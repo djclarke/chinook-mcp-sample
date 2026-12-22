@@ -111,11 +111,12 @@ claude mcp login chinook        # opens the browser
 ```
 
 Then ask, for example, "Which genres sold best in 2025?". `docker compose -f hosted/chinook/compose.yaml logs mcp` shows
-an audit line per call with the caller's name, and `down` in place of `up -d --build` stops both.
+an audit line per call with the caller's Keycloak user ID, and `down` in place of `up -d --build` stops both.
 
 - **PostgreSQL on this machine** is `host.docker.internal` for a container, and the Compose file uses that. For a
-  database elsewhere, set `DOCKER_DB_URL` to its JDBC URL. PostgreSQL must accept connections from Docker's network
-  (`listen_addresses` and `pg_hba.conf`).
+  database elsewhere, set `DOCKER_DB_URL` to its JDBC URL. On a Mac with Colima,
+  PostgreSQL needs no change. On Linux it must accept connections from Docker's network (`listen_addresses` and
+  `pg_hba.conf`).
 - **These passwords are public** and Keycloak runs in development mode: this setup is for your own machine. In
   production the same image runs behind HTTPS with your own identity provider, set in `MCP_PUBLIC_URL` and
   `MCP_OAUTH_ISSUER` ([Remote HTTP with OAuth](https://github.com/djclarke/Persidom-MCP/blob/main/docs/remote-http-oauth.md)).
