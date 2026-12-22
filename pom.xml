@@ -18,7 +18,11 @@
     process-resources  copy the runtime to target/persidom-mcp-server.jar and the PostgreSQL driver to
                        mcp/support-desk/drivers/
     test               validate the definition against the database (skipped with -DskipTests)
-    package            package it as one JAR: target/packages/chinook-<version>.jar, one runnable file
+    package            package it twice in target/packages/: chinook-<version>.jar, one runnable file, and
+                       chinook-<version>-<platform>.mcpb, a desktop bundle with its own Java runtime that Claude
+                       Desktop installs as an extension
+  The bundle is built for the platform this build runs on. For others, give -Dmcpb.targets=macos-aarch64,windows-x64;
+  -Dmcpb.skip=true leaves it out.
   The database settings come from the environment (CHINOOK_DB_URL, CHINOOK_DB_USER, CHINOOK_DB_PASSWORD).
   Persidom MCP is not in any Maven repository, so the pinned release comes from your local Maven repository: run
   etc/install-runtime.sh once first, which downloads it from its GitHub Release and installs it there.
@@ -77,6 +81,33 @@
                 </executions>
             </plugin>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <!-- Sets mcpb.targets and mcpb.skip where neither this file nor -D does. -->
+                        <id>desktop-bundle-platform</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <exportAntProperties>true</exportAntProperties>
+                            <target>
+                                <condition property="mcpb.targets" value="macos-aarch64"><os family="mac" arch="aarch64"/></condition>
+                                <condition property="mcpb.targets" value="macos-x64"><os family="mac" arch="x86_64"/></condition>
+                                <condition property="mcpb.targets" value="windows-x64"><os family="windows" arch="amd64"/></condition>
+                                <condition property="mcpb.targets" value="linux-x64"><os name="linux" arch="amd64"/></condition>
+                                <condition property="mcpb.targets" value="linux-aarch64"><os name="linux" arch="aarch64"/></condition>
+                                <condition property="mcpb.skip" value="false" else="true"><isset property="mcpb.targets"/></condition>
+                                <echo level="info" message="Desktop bundle (.mcpb): targets ${mcpb.targets}, skip ${mcpb.skip}"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
@@ -116,6 +147,29 @@
                                 <argument>${definition}</argument>
                                 <argument>--as</argument>
                                 <argument>jar</argument>
+                                <argument>--out</argument>
+                                <argument>${project.build.directory}/packages</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>package-desktop-bundle</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${mcpb.skip}</skip>
+                            <arguments>
+                                <argument>-jar</argument>
+                                <argument>${runtime.jar}</argument>
+                                <argument>package</argument>
+                                <argument>--definition</argument>
+                                <argument>${definition}</argument>
+                                <argument>--as</argument>
+                                <argument>mcpb</argument>
+                                <argument>--target</argument>
+                                <argument>${mcpb.targets}</argument>
                                 <argument>--out</argument>
                                 <argument>${project.build.directory}/packages</argument>
                             </arguments>

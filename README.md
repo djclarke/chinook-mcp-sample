@@ -73,7 +73,7 @@ CHINOOK_DB_PASSWORD=reader mvn package
 |---|---|
 | `process-resources` | Copies the pinned runtime to `target/persidom-mcp-server.jar` and the PostgreSQL driver to `mcp/support-desk/drivers/` |
 | `test` | `--validate`: loads the definition and checks every tool against the database (`-DskipTests` skips it) |
-| `package` | `package --as jar`: `target/packages/chinook-0.1.0.jar`, one file with runtime, definition and driver |
+| `package` | `package --as jar`: `target/packages/chinook-0.1.0.jar`, one file with runtime, definition and driver; then `package --as mcpb`: `target/packages/chinook-0.1.0-<platform>.mcpb`, the same as a desktop extension with its own Java runtime |
 
 Run the result with any MCP client over stdio, read-only:
 
@@ -82,6 +82,26 @@ CHINOOK_DB_PASSWORD=reader java -jar target/packages/chinook-0.1.0.jar
 ```
 
 With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support`, the `update_customer_contact` write works too.
+### Install it in Claude Desktop
+
+The `.mcpb` needs no Java and no configuration file. In Claude Desktop, open **Settings → Extensions**, choose
+**Install Extension** and pick `target/packages/chinook-0.1.0-<platform>.mcpb`. It asks for the database URL, user and
+password, and keeps the password in the system's credential store. **Allow changes** is off until you turn it on.
+
+The build makes the file for the machine it runs on. For other people's machines, name their platforms; for a build
+that should not make it, skip it:
+
+```sh
+mvn package -DskipTests -Dmcpb.targets=macos-aarch64,windows-x64
+mvn package -DskipTests -Dmcpb.skip=true
+```
+
+The first build for a platform downloads its Eclipse Temurin runtime from Adoptium and checks it; later builds use the
+copy in `~/.persidom/runtimes`. More in
+[Packaging](https://github.com/djclarke/Persidom-MCP/blob/main/docs/packaging.md#desktop-bundle-mcpb).
+
+### Settings
+
 The database URL defaults to `jdbc:postgresql://localhost:5432/chinook`; set `CHINOOK_DB_URL` for another server.
 
 ## Test it
