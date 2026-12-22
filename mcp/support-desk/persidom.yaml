@@ -11,3 +11,14 @@ model:
 tools:
   writes:
     Customer: [update]
+
+# Clients start the server over stdio unless it runs with --transport http, as the container image does.
+# Then callers sign in with OAuth: MCP_PUBLIC_URL and MCP_OAUTH_ISSUER are all a deployment must set.
+transport:
+  type: stdio
+  http:
+    publicUrl: "${env:MCP_PUBLIC_URL:-}"                # the URL clients use, and the token audience
+    auth:
+      issuer: "${env:MCP_OAUTH_ISSUER:-}"               # your identity provider
+      writeScope: "chinook:write"
+      writeClaim: "${env:MCP_OAUTH_WRITE_CLAIM:-scope}" # or a role claim, such as realm_access.roles

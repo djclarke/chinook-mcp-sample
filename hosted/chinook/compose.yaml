@@ -1,0 +1,43 @@
+# persidom-hosted: written by Persidom MCP (repo hosted). Runs chinook as it would be hosted, on this machine only: the
+# container image of the server, and a Keycloak that signs callers in. Keycloak starts empty each time and
+# its passwords are public, so it is for this test only. In production, run the same image behind HTTPS and
+# point it at your own identity provider.
+#
+#   mvn package                         builds the image's files in target/packages/
+#   docker compose up -d --build        in this folder, with the database settings below in the environment
+#                                       or in a .env file here, which git ignores
+#   docker compose logs -f mcp          one audit line per call, with the caller
+#   docker compose down
+#
+# DOCKER_DB_URL is the database's JDBC URL as a container reaches it: host.docker.internal is this machine.
+name: chinook-hosted
+services:
+  mcp:
+    build: "../../target/packages/chinook-0.1.0-image"      # named after server.version: run repo hosted again when that changes
+    image: "chinook:local"
+    environment:
+      MCP_PUBLIC_URL: "http://localhost:8080/mcp"
+      MCP_OAUTH_ISSUER: "http://localhost:8180/realms/chinook"
+      CHINOOK_DB_URL: "${DOCKER_DB_URL:-jdbc:postgresql://host.docker.internal:5432/chinook}"
+      CHINOOK_DB_USER: "${CHINOOK_DB_USER:-mcp_reader}"
+      CHINOOK_DB_PASSWORD:
+      MCP_OAUTH_WRITE_CLAIM: "${MCP_OAUTH_WRITE_CLAIM:-scope}"
+    # Shares Keycloak's network, so that http://localhost:8180 is Keycloak for the server as well as for the
+    # browser. The server's port is therefore published below.
+    network_mode: "service:keycloak"
+    depends_on:
+      - keycloak
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port", "8180", "--hostname", "http://localhost:8180"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin      # http://localhost:8180/admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "127.0.0.1:8180:8180"
+      - "127.0.0.1:8080:8080"     # the MCP server
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
