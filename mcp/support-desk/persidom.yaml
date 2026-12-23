@@ -1,4 +1,5 @@
 apiVersion: persidom/v1
+runtime: 0.2.0-alpha.2   # the Persidom MCP release this definition was tested with
 server:
   name: chinook
   version: 0.1.0
