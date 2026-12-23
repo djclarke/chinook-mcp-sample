@@ -1,6 +1,8 @@
 apiVersion: persidom/v1
+runtime: 0.2.0-alpha.2   # the Persidom MCP release this definition was tested with
 server:
   name: chinook
+  title: Chinook music store support desk
   version: 0.1.0
 connection:
   url: "${env:CHINOOK_DB_URL:-jdbc:postgresql://localhost:5432/chinook}"

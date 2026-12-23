@@ -32,6 +32,8 @@ git log --format='%h %(trailers:key=Skill-Step,valueonly,separator=) %(trailers:
 | `writes` | Support may correct a customer's email, phone or company, locked on the changed attributes; no change history |
 | `build` | Host it: clients reach it over HTTP and sign in with OAuth, tried in Docker from this repository |
 | `tests` | Four definition tests: the two reports, a customer's purchases, a customer lookup, and the contact write with its `CONFLICT` |
+| `runtime` | Move to Persidom MCP 0.2: the definition names the release it needs, and the build file is the one `repo build-file` writes |
+| `edit` | Give the server a title, and mark what every row has, as the database does |
 
 Everything about an entity is in its own files in `mcp/support-desk/model/`: `Invoice.xml` holds the Invoice
 mapping with its JPQL named query and report, and `Customer.update_contact_write.yaml` is the write on Customer.
@@ -54,17 +56,11 @@ replayed with the runtime, not a live conversation.
 
 ## Build it
 
-You need Java 21, Maven, curl, Docker for the hosted server, and PostgreSQL with
-stock Chinook and its two accounts. Persidom MCP is not in any Maven repository, so first put the runtime this
-definition pins into your local Maven repository. This downloads it from its GitHub Release, checks it against the
-release's `SHA256SUMS`, and installs it:
+You need Java 21, Maven, Docker for the hosted server, and PostgreSQL with stock Chinook and its two accounts. The build
+downloads the Persidom MCP release that this definition names, and checks it against the release's `SHA256SUMS`.
 
-```sh
-etc/install-runtime.sh
-```
-
-> **Incubator project.** The pinned runtime, `0.1.0`, is a public
-> [release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.1.0) of an incubator project:
+> **Incubator project.** That release, `0.2.0-alpha.2`, is a public
+> [pre-release](https://github.com/djclarke/Persidom-MCP/releases/tag/v0.2.0-alpha.2) of an incubator project:
 > commands and formats can still change, and there is no support. The download needs no sign-in.
 
 Load the database from a clone of [Persidom-MCP](https://github.com/djclarke/Persidom-MCP) (the setup script
@@ -77,13 +73,16 @@ PGHOST=localhost sh samples/chinook/db/setup-postgresql.sh --stock
 Then build the server in this repository. There is no code; each Maven phase runs the runtime JAR:
 
 ```sh
-CHINOOK_DB_PASSWORD=reader mvn package
+CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support mvn package
 ```
+
+It uses the `mcp_support` account because the build checks that the account may do what the write tool does, which the
+read-only `mcp_reader` may not. Nothing is changed in the database: the tests roll back.
 
 | Phase | What it does |
 |---|---|
-| `process-resources` | Copies the pinned runtime to `target/persidom-mcp-server.jar` and the PostgreSQL driver to `mcp/support-desk/drivers/` |
-| `test` | `--validate`: loads the definition and checks every tool against the database (`-DskipTests` skips it) |
+| `generate-resources` | Downloads the pinned runtime to `~/.persidom-mcp/runtime/` and checks it, and copies the PostgreSQL driver to `mcp/support-desk/drivers/` |
+| `test` | `--validate` checks the definition and every tool against the database, then `--test` runs the [tests](#test-it) (`-DskipTests` skips both) |
 | `package` | Packages it in `target/packages/`: `chinook-0.1.0-image/`, the files of the hosted server's container image; `chinook-0.1.0.jar`, one file with runtime, definition and driver; and `chinook-0.1.0-<platform>.mcpb`, a desktop extension with its own Java runtime |
 
 The database URL defaults to `jdbc:postgresql://localhost:5432/chinook`; set `CHINOOK_DB_URL` for another server.
@@ -120,26 +119,23 @@ an audit line per call with the caller's name, and `down` in place of `up -d --b
   production the same image runs behind HTTPS with your own identity provider, set in `MCP_PUBLIC_URL` and
   `MCP_OAUTH_ISSUER` ([Remote HTTP with OAuth](https://github.com/djclarke/Persidom-MCP/blob/main/docs/remote-http-oauth.md)).
 - `hosted/chinook/` and the `transport` section of `persidom.yaml` were written by `persidom repo hosted`
-  ([Host it, and try it in Docker](https://github.com/djclarke/Persidom-MCP/blob/main/docs/your-repository.md#5-host-it-and-try-it-in-docker)), which is newer
-  than the pinned `0.1.0`. What it wrote runs with `0.1.0`.
+  ([Host it, and try it in Docker](https://github.com/djclarke/Persidom-MCP/blob/main/docs/your-repository.md#5-host-it-and-try-it-in-docker)).
 
 ## Run it directly
 
 With any MCP client over stdio, read-only:
 
 ```sh
-CHINOOK_DB_PASSWORD=reader java -jar target/packages/chinook-0.1.0.jar
+CHINOOK_DB_PASSWORD=reader java -jar target/packages/chinook-0.1.0.jar --writes none
 ```
 
-With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support`, the `update_customer_contact` write works too.
+With `CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support` and without `--writes none`, the `update_customer_contact` write works too.
 
 ### Install it in Claude Desktop
 
 The `.mcpb` needs no Java and no configuration file. In Claude Desktop, open **Settings → Extensions**, choose
 **Install Extension** and pick `target/packages/chinook-0.1.0-<platform>.mcpb`. It asks for the database URL, user and
 password, and keeps the password in the system's credential store. **Allow changes** is off until you turn it on.
-Leave the three `MCP_...` settings as they are: they are for the hosted server, and releases after `0.1.0` no longer ask
-for them here.
 
 The build makes the file for the machine it runs on. For other people's machines, name their platforms; for a build
 that should not make it, skip it:
@@ -171,29 +167,32 @@ Stock Chinook never changes, so the reports' totals are exact. Each test runs in
 rolled back, so the contact write leaves the customer as it was and the tests can run again and again. Run them
 against a test copy of the database, as here, never production.
 
+`mvn package` runs them. To run only them, or some of them by name:
+
 ```sh
-CHINOOK_DB_PASSWORD=reader \
-  java -jar target/persidom-mcp-server.jar --definition mcp/support-desk --test   # mcp_reader: 3 pass, 1 skipped
+JAR=~/.persidom-mcp/runtime/0.2.0-alpha.2/persidom-mcp-server-0.2.0-alpha.2.jar
 CHINOOK_DB_USER=mcp_support CHINOOK_DB_PASSWORD=support \
-  java -jar target/persidom-mcp-server.jar --definition mcp/support-desk --test   # all 4 pass
+  java -jar $JAR --definition mcp/support-desk --test   # all 4 pass
+CHINOOK_DB_PASSWORD=reader \
+  java -jar $JAR --definition mcp/support-desk --test   # mcp_reader: 3 pass, 1 skipped
 ```
 
 With the read-only `mcp_reader` account, `update-contact` is reported as skipped (the account may not make the
-change), not failed. Add `--test-report target/persidom-tests` for JUnit XML, or name tests to run only those.
+change), not failed. The build also writes JUnit XML to `target/persidom-tests/`.
 Tests are not part of the package or of the definition's fingerprint: they check what is served without changing it.
-
-`--test` arrived in Persidom MCP after the pinned `0.1.0`, so run these with a runtime that has it (a development
-build, or the next release). When the pin moves to that release, the `test` phase runs `--test` after `--validate`,
-as [`repo build-file`](https://github.com/djclarke/Persidom-MCP/blob/main/docs/your-repository.md#4-test-and-package-with-maven)
-writes it.
 
 ## Which Persidom MCP it needs
 
-`pom.xml` names the runtime this definition was built and tested with (`persidom-mcp.version`, now
-the release `0.1.0`), and `mvn package` copies exactly that version out of your local Maven repository, where
-`etc/install-runtime.sh` puts it. There is no code to compile and no clone is needed for the runtime. Earlier commits
-pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime` trailer also records the Persidom-MCP commit
-(`2ff0344`). The roadmap proposes moving the pin into the descriptor itself, so the runtime can refuse an older
-version (D7, D8,
-[3.6.2](https://github.com/djclarke/Persidom-MCP/blob/main/design/server-definition.md#362-which-runtime-a-definition-needs)).
-Upgrading is a commit that changes the version and passes `--validate` again.
+`runtime:` in `persidom.yaml` names the release this definition was built and tested with, now `0.2.0-alpha.2`, and
+`persidom-mcp.version` in `pom.xml` is the same. An older release refuses to run the definition, and a newer 0.x release
+runs it. To move to a newer one, run that release's
+[`upgrade`](https://github.com/djclarke/Persidom-MCP/blob/main/docs/upgrading.md#moving-to-a-newer-release), which changes
+both, then build again and commit:
+
+```sh
+java -jar persidom-mcp-server-<version>.jar upgrade --definition mcp/support-desk
+```
+
+`pom.xml` was written by `repo build-file --hosted`; only the copyright header was added by hand. Earlier commits used a
+build file of this repository's own, and the first ones pinned `0.1.0-SNAPSHOT` built from a clone, so their `Runtime`
+trailer also records the Persidom-MCP commit (`2ff0344`).

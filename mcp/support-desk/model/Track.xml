@@ -10,13 +10,13 @@
         <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="trackId"><column name="track_id"/></id>
-            <basic attribute-type="String" name="name"><column name="name"/></basic>
+            <basic attribute-type="String" name="name"><column name="name" nullable="false"/></basic>
             <basic attribute-type="String" name="composer"><column name="composer"/></basic>
-            <basic attribute-type="Integer" name="milliseconds"><column name="milliseconds"/>
+            <basic attribute-type="Integer" name="milliseconds"><column name="milliseconds" nullable="false"/>
                 <property name="mcp.description" value="Length of the track in milliseconds"/>
             </basic>
             <basic attribute-type="Integer" name="bytes"><column name="bytes"/></basic>
-            <basic attribute-type="java.math.BigDecimal" name="unitPrice"><column name="unit_price" precision="10" scale="2"/>
+            <basic attribute-type="java.math.BigDecimal" name="unitPrice"><column name="unit_price" nullable="false" precision="10" scale="2"/>
                 <property name="mcp.description" value="Price of one copy, in USD"/>
             </basic>
             <many-to-one fetch="LAZY" name="album" target-entity="chinook.Album">
@@ -26,7 +26,7 @@
                 <join-column name="genre_id" referenced-column-name="genre_id"/>
             </many-to-one>
             <many-to-one fetch="LAZY" name="mediaType" target-entity="chinook.MediaType">
-                <join-column name="media_type_id" referenced-column-name="media_type_id"/>
+                <join-column name="media_type_id" nullable="false" referenced-column-name="media_type_id"/>
             </many-to-one>
         </attributes>
     </entity>

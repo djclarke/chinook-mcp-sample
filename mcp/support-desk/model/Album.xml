@@ -10,9 +10,9 @@
         <property name="mcp.kind" value="external"/>
         <attributes>
             <id attribute-type="Integer" name="albumId"><column name="album_id"/></id>
-            <basic attribute-type="String" name="title"><column name="title"/></basic>
+            <basic attribute-type="String" name="title"><column name="title" nullable="false"/></basic>
             <many-to-one fetch="LAZY" name="artist" target-entity="chinook.Artist">
-                <join-column name="artist_id" referenced-column-name="artist_id"/>
+                <join-column name="artist_id" nullable="false" referenced-column-name="artist_id"/>
             </many-to-one>
         </attributes>
     </entity>
